@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadística: Población, Muestra y Unidad Elemental</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #2b2b2b;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-top: 6px solid #0052cc;
+        }
+        h1 {
+            color: #003d99;
+            text-align: center;
+            font-size: 22px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .score-tracker {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .score-btn {
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .score-btn.correct-count {
+            background-color: #2e7d32;
+        }
+        .score-btn.incorrect-count {
+            background-color: #c62828;
+        }
+
+        .segmented-progress-container {
+            display: flex;
+            gap: 3px;
+            width: 100%;
+            height: 14px;
+            margin-bottom: 20px;
+            background-color: #f0f0f0;
+            padding: 4px;
+            border-radius: 8px;
+            box-sizing: border-box;
+            border: 1px solid #e0e0e0;
+        }
+        .segment {
+            flex: 1;
+            height: 100%;
+            background-color: #d1d5db;
+            border-radius: 2px;
+            transition: background-color 0.3s ease;
+        }
+        .segment.active {
+            background-color: #0052cc;
+        }
+        .segment.correct {
+            background-color: #2e7d32;
+        }
+        .segment.incorrect {
+            background-color: #c62828;
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: #0052cc;
+            margin-bottom: 15px;
+            text-align: right;
+            font-size: 14px;
+        }
+        .question-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .options-container label {
+            display: block;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+        .options-container label:hover {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            margin-top: 5px;
+            background-color: #ffffff;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #0052cc;
+            box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+        }
+        .triple-input-group {
+            margin-bottom: 15px;
+        }
+        .triple-input-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #0052cc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #003d99;
+        }
+        .feedback-box {
+            display: none;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .correct-fb {
+            background-color: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .incorrect-fb {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        #nextBtn {
+            display: none;
+            background-color: #2e7d32;
+            margin-top: 15px;
+        }
+        #nextBtn:hover {
+            background-color: #1b5e20;
+        }
+        #final-screen {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Estadística: Población, Muestra y Unidad Elemental</h1>
+    
+    <div class="score-tracker">
+        <div class="score-btn correct-count">
+            ✓ Correctas: <span id="correctCounter">0</span>
+        </div>
+        <div class="score-btn incorrect-count">
+            ✗ Incorrectas: <span id="incorrectCounter">0</span>
+        </div>
+    </div>
+
+    <div class="segmented-progress-container" id="progressBar"></div>
+
+    <div id="quiz-screen">
+        <div class="progress-text" id="progressText">Pregunta 1 de 40</div>
+        
+        <div class="question-card">
+            <div class="question-text" id="questionText">Cargando evaluación...</div>
+            <div id="inputArea"></div>
+            <div class="feedback-box" id="feedbackBox"></div>
+        </div>
+
+        <button id="checkBtn" onclick="verificarRespuesta()">Verificar respuesta</button>
+        <button id="nextBtn" onclick="siguientePregunta()">Continuar a la siguiente pregunta</button>
+    </div>
+
+    <div id="final-screen">
+        <h2>¡Evaluación Finalizada!</h2>
+        <p id="scoreText" style="font-size: 18px; color: #334155; margin: 20px 0;"></p>
+        <button onclick="reiniciarSimulador()">Generar nueva evaluación única</button>
+    </div>
+</div>
+
+<script>
+    function numAleatorio(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function elementoAleatorio(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function mezclar(array) {
+        let copia = [...array];
+        for (let i = copia.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copia[i], copia[j]] = [copia[j], copia[i]];
+        }
+        return copia;
+    }
+
+    function generarBancoPreguntasCompleto() {
+        let preguntas = [];
+
+        // ==========================================
+        // NUEVAS 5 PREGUNTAS INTEGRALES (Población, Muestra y Unidad Elemental juntas - Contexto IB PAI 8vo)
+        // ==========================================
+        let preguntasIntegralesIB = [
+            {
+                p: "<strong>Contexto IB (Orientación Global: Identidades y relaciones / Mentalidad internacional):</strong> Un colegio internacional que implementa el Programa de los Años Intermedios (PAI) cuenta con 600 estudiantes en el Middle School distribuidos en los grados de 6to a 8vo. Para investigar el impacto del programa de bienestar emocional y mental, el comité de orientación escolar selecciona aleatoriamente a 75 alumnos de 8vo grado y evalúa el puntaje de estrés reportado en su bitácora personal semanal.<br><br>A partir de este escenario analítico, escribe los tres componentes estadísticos requeridos:",
+                clavesPob: ["600 estudiantes", "middle school", "todos los estudiantes", "6to a 8vo", "estudiantes del colegio"],
+                modeloPob: "La totalidad de los 600 estudiantes matriculados en el Middle School (grados de 6to a 8vo) del colegio internacional.",
+                clavesMue: ["75 alumnos", "75 estudiantes", "75 de 8vo", "alumnos de 8vo grado"],
+                modeloMue: "Los 75 estudiantes de 8vo grado seleccionados aleatoriamente.",
+                clavesUE: ["estudiante", "alumno", "un estudiante", "un alumno"],
+                modeloUE: "Un estudiante del Middle School (o un alumno evaluado individualmente).",
+                exp: "La población engloba a todo el Middle School, la muestra se restringe a los 75 alumnos de 8vo grado evaluados, y la unidad elemental es cada estudiante individualmente considerado."
+            },
+            {
+                p: "<strong>Contexto IB (Orientación Global: Científica y técnica / Sistemas globales):</strong> Un grupo de estudiantes de 8vo grado que realiza su proyecto interdisciplinario investiga la huella de carbono hídrica en una cuenca hidrográfica que abarca 4,500 hectáreas de cultivo andino tecnificado. Para estimar el gasto de agua por parcela, instalan sensores de flujo y miden el caudal diario en 90 parcelas agrícolas seleccionadas en las dos etapas superiores del valle.<br><br>A partir de este escenario analítico, escribe los tres componentes estadísticos requeridos:",
+                clavesPob: ["4,500", "4500", "hectareas", "cuenca", "cultivo", "total de hectareas", "parcelas de la cuenca"],
+                modeloPob: "La totalidad de las 4,500 hectáreas de cultivo de la cuenca hidrográfica.",
+                clavesMue: ["90 parcelas", "90 terrenos", "parcelas seleccionadas", "90 unidades"],
+                modeloMue: "Las 90 parcelas agrícolas seleccionadas en las dos etapas superiores del valle.",
+                clavesUE: ["parcela", "hectarea", "terreno", "una parcela", "una hectarea"],
+                modeloUE: "Una parcela agrícola (o una hectárea de cultivo evaluada).",
+                exp: "La población abarca todas las hectáreas de la cuenca, la muestra comprende las 90 parcelas monitoreadas con sensores, y la unidad elemental es una parcela agrícola específica."
+            },
+            {
+                p: "<strong>Contexto IB (Orientación Global: Equidad y desarrollo / Innovación social):</strong> En una comunidad urbana sostenible, un centro de innovación analiza los hábitos de reciclaje de residuos sólidos domiciliarios registrados en un padrón de 2,000 hogares ecológicos inscritos en el distrito. Para medir la masa semanal de plástico recolectado, los gestores ambientales pesan los contenedores en 150 viviendas elegidas sistemáticamente durante un mes.<br><br>A partir de este escenario analítico, escribe los tres componentes estadísticos requeridos:",
+                clavesPob: ["2,000", "2000", "hogares", "familias", "padron", "viviendas del distrito"],
+                modeloPob: "La totalidad de los 2,000 hogares ecológicos inscritos en el padrón del distrito.",
+                clavesMue: ["150 viviendas", "150 hogares", "viviendas elegidas", "150 familias"],
+                modeloMue: "Las 150 viviendas seleccionadas sistemáticamente para el pesaje mensual.",
+                clavesUE: ["hogar", "vivienda", "familia", "un hogar", "una vivienda"],
+                modeloUE: "Un hogar ecológico (o una vivienda unifamiliar evaluada).",
+                exp: "La población corresponde al padrón total de 2,000 hogares, la muestra está formada por las 150 viviendas pesadas, y la unidad elemental es cada hogar o vivienda individual."
+            },
+            {
+                p: "<strong>Contexto IB (Orientación Global: Orientación en el espacio y el tiempo / Cambio tecnológico):</strong> Una red de museos científicos e históricos de la región andina desea conocer el nivel de satisfacción de los visitantes respecto a sus exhibiciones interactivas de matemáticas y física. El registro anual indica una afluencia total de 50,000 visitantes. Durante los fines de semana de temporada alta, el personal aplica una encuesta digital en tableta a 800 asistentes que culminan su recorrido.<br><br>A partir de este escenario analítico, escribe los tres componentes estadísticos requeridos:",
+                clavesPob: ["50,000", "50000", "visitantes", "asistentes", "total de visitantes", "publico"],
+                modeloPob: "La totalidad de los 50,000 visitantes anuales registrados en la red de museos científicos e históricos.",
+                clavesMue: ["800 asistentes", "800 visitantes", "asistentes encuestados", "800 personas"],
+                modeloMue: "Los 800 asistentes encuestados digitalmente al finalizar su recorrido en temporada alta.",
+                clavesUE: ["visitante", "asistente", "persona", "un visitante", "un asistente"],
+                modeloUE: "Un visitante del museo (o un asistente evaluado individualmente).",
+                exp: "La población es el total de 50,000 visitantes anuales, la muestra agrupa a los 800 asistentes encuestados, y la unidad elemental es un visitante individual."
+            },
+            {
+                p: "<strong>Contexto IB (Orientación Global: Identidades y relaciones / Salud y bienestar):</strong> Una clínica deportiva escolar registra el índice de masa corporal y rendimiento aeróbico de 1,200 deportistas juveniles federados en distintas disciplinas del club. Para un estudio clínico sobre prevención de lesiones, los especialistas analizan los expedientes médicos correspondientes a 150 deportistas de la división de fútbol sub-14.<br><br>A partir de este escenario analítico, escribe los tres componentes estadísticos requeridos:",
+                clavesPob: ["1,200", "1200", "deportistas", "atletas", "juveniles", "federados"],
+                modeloPob: "La totalidad de los 1,200 deportistas juveniles federados en el club.",
+                clavesMue: ["150 deportistas", "150 atletas", "deportistas de futbol", "150 jugadores"],
+                modeloMue: "Los 150 deportistas de la división de fútbol sub-14 cuyos expedientes fueron analizados.",
+                clavesUE: ["deportista", "atleta", "jugador", "un deportista", "un atleta"],
+                modeloUE: "Un deportista juvenil (o un atleta evaluado individualmente).",
+                exp: "La población abarca a los 1,200 deportistas federados del club, la muestra comprende los 150 jugadores sub-14 analizados, y la unidad elemental es cada deportista individual."
+            }
+        ];
+
+        preguntasIntegralesIB.forEach(item => {
+            preguntas.push({
+                tipo: 'triple_texto',
+                pregunta: item.p,
+                clavesPob: item.clavesPob,
+                modeloPob: item.modeloPob,
+                clavesMue: item.clavesMue,
+                modeloMue: item.modeloMue,
+                clavesUE: item.clavesUE,
+                modeloUE: item.modeloUE,
+                explicacion: item.exp
+            });
+        });
+
+        // ==========================================
+        // 1. POBLACIÓN (14 PREGUNTAS ANTERIORES)
+        // ==========================================
+        let pobAnalisis = [
+            {
+                p: "Un departamento de control municipal quiere saber el estado de conservación de todas las señales de tránsito verticales instaladas en los cruces viales del distrito. Para optimizar recursos, los inspectores recorren únicamente 12 avenidas principales y revisan detalladamente cada poste y letrero ubicado en ellas. Deduce y escribe cuál es la POBLACIÓN objetivo de este estudio:",
+                claves: ["señales", "letreros", "postes", "semaforos", "transito", "todas las señales", "cruces"],
+                modelo: "El conjunto total de señales de tránsito verticales instaladas en todos los cruces viales del distrito.",
+                exp: "Requiere análisis porque el enunciado oculta el número total y describe una acción de inspección parcial en avenidas, obligando a pensar en el universo real al que se quiere generalizar."
+            },
+            {
+                p: "Para evaluar la efectividad de una nueva plataforma digital de lectura, una institución educativa que atiende a todos sus niveles decide aplicar una prueba piloto exclusivamente a los alumnos matriculados en el turno de la mañana durante el primer trimestre. Si el objetivo institucional final es conocer el impacto en todo el alumnado matriculado durante el año lectivo, ¿cuál es la POBLACIÓN real del estudio?",
+                claves: ["alumnos", "estudiantes", "matriculados", "institucion", "colegio", "todo el alumnado"],
+                modelo: "La totalidad de los estudiantes matriculados en la institución educativa durante el año lectivo.",
+                exp: "Pone a prueba el pensamiento crítico al separar la muestra intervenida (turno mañana) de la verdadera población objetivo (todo el alumnado del año lectivo)."
+            },
+            {
+                p: "Un laboratorio veterinario busca determinar la prevalencia de una enfermedad en el ganado ovino de una provincia andina. Debido a las distancias, los especialistas toman muestras de sangre en 15 granjas seleccionadas estratégicamente que agrupan a diversos criadores locales. Identifica la POBLACIÓN global de la investigación:",
+                claves: ["ganado", "ovino", "ovejas", "provincia", "animales", "total de ganado"],
+                modelo: "La totalidad del ganado ovino presente en la provincia andina.",
+                exp: "El estudiante debe deducir que las 15 granjas son solo una parte operativa y que la población abarca a todo el ganado ovino de la provincia mencionada."
+            },
+            {
+                p: "Una cadena de panaderías desea conocer el grado de satisfacción de sus clientes respecto a la calidad del pan francés que hornean cada madrugada en sus 20 sucursales urbanas. Para ello, entregan cupones de opinión únicamente a los compradores que acuden entre las 6:00 a.m. y las 8:00 a.m. ¿Cuál es la POBLACIÓN estadística a la que apuntan los panaderos?",
+                claves: ["clientes", "compradores", "consumidores", "personas", "sucursales"],
+                modelo: "La totalidad de los clientes que adquieren productos en las sucursales de la cadena de panaderías.",
+                exp: "Requiere análisis ya que la encuesta matutina es un filtro operativo (muestra), mientras que la población comprende a todos los clientes de la cadena."
+            },
+            {
+                p: "Una empresa constructora quiere estimar la durabilidad promedio de las tuberías de desagüe subterráneas instaladas en una urbanización residencial que cuenta con 8 etapas de expansión. Los ingenieros desentierran y analizan tramos específicos únicamente en las etapas 1, 3 y 5. Determina la POBLACIÓN de este estudio:",
+                claves: ["tuberias", "etapas", "urbanizacion", "red", "desague", "instaladas"],
+                modelo: "La totalidad de las tuberías de desagüe subterráneas instaladas en las 8 etapas de la urbanización residencial.",
+                exp: "El reto analítico consiste en entender que extraer tramos de algunas etapas representa una muestra frente al universo total de tuberías de todas las etapas."
+            }
+        ];
+
+        pobAnalisis.forEach(item => {
+            preguntas.push({
+                tipo: 'texto',
+                pregunta: item.p,
+                claves: item.claves,
+                modelo: item.modelo,
+                explicacion: item.exp
+            });
+        });
+
+        let contextosPobMCQ = [
+            {
+                p: "Para analizar el nivel de satisfacción con los horarios de la biblioteca escolar, un comité entrevista a 45 alumnos elegidos al azar de un total de 450 estudiantes matriculados en la institución. ¿Cuál es la población total de este estudio?",
+                opciones: [
+                    "Los 450 estudiantes matriculados en la institución.",
+                    "Los 45 alumnos entrevistados por el comité.",
+                    "Los miembros del comité de la biblioteca escolar."
+                ],
+                correcta: 0,
+                exp: "La población engloba a la totalidad absoluta de los elementos de estudio (los 450 estudiantes matriculados)."
+            },
+            {
+                p: "Un biólogo marino desea evaluar la concentración de salinidad registrando 60 muestras de agua tomadas en distintos puntos de un estuario que contiene un volumen total estimado de 12,000 metros cúbicos de agua. ¿Cuál representa la población del estudio?",
+                opciones: [
+                    "Los 12,000 metros cúbicos totales de agua del estuario.",
+                    "Las 60 muestras de agua analizadas en el laboratorio.",
+                    "El instrumento digital utilizado para medir la salinidad."
+                ],
+                correcta: 0,
+                exp: "La población se refiere al conjunto completo bajo investigación, es decir, el volumen total del estuario."
+            },
+            {
+                p: "Un municipio realiza una auditoría sobre el consumo eléctrico residencial y evalúa las facturas de 120 hogares escogidos de un censo de 3,500 viviendas conectadas a la red pública urbana. ¿Cuál es la población estadística?",
+                opciones: [
+                    "Las 3,500 viviendas conectadas a la red pública urbana.",
+                    "Las 120 viviendas seleccionadas para la auditoría.",
+                    "El personal técnico encargado de revisar las facturas."
+                ],
+                correcta: 0,
+                exp: "La población abarca la totalidad del universo analizado (las 3,500 viviendas residenciales)."
+            },
+            {
+                p: "En un centro de cultivo acuícola, se investiga el peso promedio de peces listos para comercialización. Se examinan 80 ejemplares de un estanque que alberga un total de 2,400 peces. ¿Qué define correctamente a la población?",
+                opciones: [
+                    "El total de los 2,400 peces albergados en el estanque.",
+                    "Los 80 ejemplares seleccionados para el pesaje.",
+                    "El alimento suministrado durante el ciclo de crecimiento."
+                ],
+                correcta: 0,
+                exp: "La población constituye el total de la existencia en el estanque de cultivo."
+            }
+        ];
+
+        contextosPobMCQ.forEach(item => {
+            preguntas.push({
+                tipo: 'mcq',
+                pregunta: item.p,
+                opciones: item.opciones,
+                correcta: item.correcta,
+                explicacion: item.exp
+            });
+        });
+
+        let contextosPobTextoDirecto = [
+            {
+                p: "Un centro educativo de 800 alumnos de secundaria evalúa las calificaciones de matemáticas del periodo escolar mediante una revisión de 95 libretas. Identifica la POBLACIÓN de este estudio:",
+                claves: ["800", "alumnos", "estudiantes", "total de alumnos", "todos los alumnos"],
+                modelo: "Los 800 alumnos de secundaria del centro educativo.",
+                exp: "La población corresponde al conjunto global de estudiantes que conforman la institución."
+            },
+            {
+                p: "Un laboratorio farmacéutico produce un lote de 5,000 comprimidos analgésicos y analiza una muestra de 100 pastillas para verificar su pureza química. Identifica la POBLACIÓN del estudio:",
+                claves: ["5,000", "5000", "comprimidos", "pastillas", "lote"],
+                modelo: "Los 5,000 comprimidos analgésicos del lote de producción.",
+                exp: "La población representa la totalidad de las unidades fabricadas en el lote."
+            },
+            {
+                p: "Un club deportivo registra la estatura de 50 jugadores de baloncesto elegidos de entre los 300 socios inscritos en sus diferentes divisiones formativas. Identifica la POBLACIÓN:",
+                claves: ["300", "socios", "jugadores", "inscritos"],
+                modelo: "Los 300 socios inscritos en las divisiones del club deportivo.",
+                exp: "La población abarca a la totalidad de socios registrados en el club."
+            },
+            {
+                p: "Una empresa de transporte público analiza el tiempo de retraso de 70 autobuses elegidos de un parque vehicular operativo de 450 unidades en la ciudad. Identifica la POBLACIÓN:",
+                claves: ["450", "unidades", "autobuses", "vehiculos", "parque vehicular"],
+                modelo: "Las 450 unidades que conforman el parque vehicular operativo de la ciudad.",
+                exp: "La población es el conjunto completo de autobuses de la empresa."
+            },
+            {
+                p: "Un investigador forestal evalúa la altura de 80 pinos seleccionados de un bosque que cuenta con un registro total de 1,600 árboles de esa misma especie. Identifica la POBLACIÓN:",
+                claves: ["1,600", "1600", "arboles", "pinos", "bosque"],
+                modelo: "Los 1,600 árboles de pino presentes en todo el bosque.",
+                exp: "La población corresponde al total de pinos inventariados en el bosque."
+            }
+        ];
+
+        contextosPobTextoDirecto.forEach(item => {
+            preguntas.push({
+                tipo: 'texto',
+                pregunta: item.p,
+                claves: item.claves,
+                modelo: item.modelo,
+                explicacion: item.exp
+            });
+        });
+
+
+        // ==========================================
+        // 2. MUESTRA (13 PREGUNTAS ANTERIORES)
+        // ==========================================
+        let muestraAnalisis = [
+            {
+                p: "En una gran cooperativa agrícola se producen 10,000 sacos de café pergamino al mes distribuidos en 5 galpones de acopio. Para certificar la calidad de exportación sin abrir todos los sacos, los inspectores extraen 2 kilogramos de granos utilizando un tubo muestreador en 50 sacos elegidos bajo un sistema aleatorio en los galpones 2 y 4. Deduce y escribe detalladamente cuál es la MUESTRA analizada:",
+                claves: ["50 sacos", "granos", "2 kilogramos", "sacos seleccionados", "50 sacos de cafe"],
+                modelo: "Los 50 sacos de café seleccionados de los galpones 2 y 4 de donde se extrajeron los granos para la medición.",
+                exp: "Exige pensar porque el estudiante debe separar el total de la producción (10,000 sacos) y los galpones no visitados, identificando con precisión matemática qué elementos conformaron físicamente el subconjunto observado."
+            },
+            {
+                p: "Un hospital regional atiende anualmente a más de 25,000 pacientes en el área de emergencia. Para un estudio epidemiológico sobre tiempos de espera, los investigadores revisan rigurosamente los registros digitales correspondientes únicamente a los días martes y jueves de los meses de invierno. Identifica con precisión la MUESTRA de este estudio:",
+                claves: ["registros", "martes y jueves", "pacientes de invierno", "meses de invierno", "atendidos en invierno"],
+                modelo: "Los registros digitales de los pacientes atendidos durante los días martes y jueves de los meses de invierno.",
+                exp: "Requiere razonamiento profundo ya que la muestra no viene dada por un número directo de personas, sino por un subconjunto temporal de datos filtrados del sistema."
+            },
+            {
+                p: "Un ministerio de educación desea conocer el nivel de comprensión lectora de los estudiantes de 8vo grado de todo el país (que suman unos 150,000 alumnos). Para ello, aplican una prueba estandarizada en 40 instituciones educativas seleccionadas aleatoriamente en tres provincias representativas. Escribe cuál es la MUESTRA de la investigación:",
+                claves: ["40 instituciones", "estudiantes de 40", "colegios", "alumnos de las 40", "40 colegios"],
+                modelo: "Los estudiantes de 8vo grado pertenecientes a las 40 instituciones educativas seleccionadas en las tres provincias.",
+                exp: "Obliga al estudiante a analizar que la muestra no es el total nacional ni solo los nombres de los colegios, sino el conjunto de alumnos evaluados en esos centros educativos específicos."
+            },
+            {
+                p: "Una fábrica de neumáticos produce diariamente 3,000 unidades destinadas al mercado internacional. Para someterlas a pruebas de desgaste en pista de alta velocidad, los técnicos separan de la línea de producción continua los primeros 20 neumáticos fabricados al iniciar cada uno de los 5 turnos semanales de trabajo. Determina con claridad la MUESTRA evaluada:",
+                claves: ["neumaticos", "primeros 20", "unidades", "turnos", "100 neumaticos"],
+                modelo: "Los 100 neumáticos extraídos al inicio de los turnos semanales para las pruebas de desgaste.",
+                exp: "Demanda un cálculo mental analítico o deducción lógica, ya que el estudiante debe calcular o deducir el subconjunto evaluado a partir de la regla de extracción por turnos."
+            },
+            {
+                p: "Una empresa de telecomunicaciones quiere conocer la opinión sobre la estabilidad de su señal de internet en una ciudad con 80,000 abonados. El departamento de atención al cliente diseña una encuesta digital que es respondida de forma voluntaria por los primeros 500 usuarios que ingresan a la sucursal virtual durante el fin de semana. Identifica la MUESTRA obtenida:",
+                claves: ["500 usuarios", "primeros 500", "abonados", "personas que respondieron"],
+                modelo: "Los 500 usuarios que respondieron voluntariamente la encuesta digital durante el fin de semana.",
+                exp: "Estimula el pensamiento crítico al diferenciar la población masiva (80,000 abonados) del subconjunto autoseleccionado que realmente contestó el formulario."
+            }
+        ];
+
+        muestraAnalisis.forEach(item => {
+            preguntas.push({
+                tipo: 'texto',
+                pregunta: item.p,
+                claves: item.claves,
+                modelo: item.modelo,
+                explicacion: item.exp
+            });
+        });
+
+        let contextosMuestraMCQ = [
+            {
+                p: "Una empresa de tecnología textil produce 4,000 camisetas diarias y selecciona aleatoriamente 150 prendas para evaluar la resistencia de sus costuras. ¿Qué representa el conjunto de las 150 camisetas examinadas?",
+                opciones: [
+                    "La muestra representativa seleccionada para realizar la inferencia estadística.",
+                    "La población total de la producción textil diaria.",
+                    "El margen de error del proceso industrial."
+                ],
+                correcta: 0,
+                exp: "La muestra es el subconjunto específico que se observa y mide directamente de la producción total."
+            },
+            {
+                p: "Para conocer la preferencia electoral de un distrito con 15,000 votantes inscritos, una encuestadora sondea las opiniones de 500 ciudadanos elegidos de forma aleatoria. ¿Qué constituye el grupo de los 500 ciudadanos?",
+                opciones: [
+                    "La muestra obtenida para estimar las tendencias de los votantes.",
+                    "La población total de ciudadanos inscritos en el distrito.",
+                    "El censo electoral definitivo de la circunscripción."
+                ],
+                correcta: 0,
+                exp: "El grupo de 500 ciudadanos forma la muestra representativa de la investigación."
+            },
+            {
+                p: "Un instituto de sismología analiza las ondas registradas por 30 estaciones de monitoreo elegidas de una red global integrada por 800 dispositivos instalados en todo el planeta. ¿Qué representan las 30 estaciones seleccionadas?",
+                opciones: [
+                    "Una muestra representativa de la red de monitoreo global.",
+                    "La población total de equipos instalados en el planeta.",
+                    "El parámetro estadístico definitivo del sismo."
+                ],
+                correcta: 0,
+                exp: "Las 30 estaciones actúan como muestra para el análisis de los registros sísmicos."
+            }
+        ];
+
+        contextosMuestraMCQ.forEach(item => {
+            preguntas.push({
+                tipo: 'mcq',
+                pregunta: item.p,
+                opciones: item.opciones,
+                correcta: item.correcta,
+                explicacion: item.exp
+            });
+        });
+
+        let contextosMuestraTextoDirecto = [
+            {
+                p: "Un profesor de educación física evalúa el rendimiento en velocidad de 25 alumnos elegidos de una clase de 40 estudiantes. Identifica la MUESTRA de este estudio:",
+                claves: ["25", "alumnos", "estudiantes", "25 alumnos", "25 estudiantes"],
+                modelo: "Los 25 alumnos evaluados en velocidad.",
+                exp: "La muestra es la parte específica de la población que se somete a la medición o prueba."
+            },
+            {
+                p: "Un ingeniero agrónomo examina el nivel de humedad en 40 muestras de suelo recolectadas en un terreno agrícola de 50 hectáreas. Identifica la MUESTRA:",
+                claves: ["40", "muestras", "porciones", "40 muestras de suelo"],
+                modelo: "Las 40 muestras de suelo recolectadas en el terreno.",
+                exp: "La muestra corresponde a las 40 unidades de suelo extraídas para el análisis de humedad."
+            },
+            {
+                p: "Un nutricionista analiza la cantidad de azúcar en 30 bebidas embotelladas elegidas de un lote de producción comercial de 1,500 botellas. Identifica la MUESTRA:",
+                claves: ["30", "bebidas", "botellas", "30 bebidas", "30 botellas"],
+                modelo: "Las 30 bebidas embotelladas analizadas.",
+                exp: "La muestra está formada por las 30 botellas seleccionadas del lote comercial."
+            },
+            {
+                p: "Un centro médico evalúa la presión arterial de 60 adultos mayores seleccionados de un padrón de 800 residentes en un asilo. Identifica la MUESTRA:",
+                claves: ["60", "adultos", "pacientes", "residentes", "60 adultos mayores"],
+                modelo: "Los 60 adultos mayores evaluados en su presión arterial.",
+                exp: "La muestra es el grupo de 60 adultos mayores que participaron en la evaluación médica."
+            },
+            {
+                p: "Una empresa de software realiza pruebas de rendimiento midiendo la velocidad de respuesta en 50 teléfonos inteligentes extraídos de una línea de ensamblaje de 2,000 unidades. Identifica la MUESTRA:",
+                claves: ["50", "telefonos", "smartphones", "dispositivos", "unidades", "50 telefonos"],
+                modelo: "Los 50 teléfonos inteligentes sometidos a prueba.",
+                exp: "La muestra la componen los 50 dispositivos evaluados de la línea de ensamblaje."
+            }
+        ];
+
+        contextosMuestraTextoDirecto.forEach(item => {
+            preguntas.push({
+                tipo: 'texto',
+                pregunta: item.p,
+                claves: item.claves,
+                modelo: item.modelo,
+                explicacion: item.exp
+            });
+        });
+
+
+        // ==========================================
+        // 3. UNIDAD ELEMENTAL (8 PREGUNTAS ANTERIORES)
+        // ==========================================
+        let ueAnalisis = [
+            {
+                p: "En un estudio sobre eficiencia energética escolar, un investigador analiza el consumo eléctrico global registriendo los recibos mensuales emitidos por la empresa proveedora a lo largo de un año escolar en las 12 aulas de un pabellón. ¿Cuál es la unidad elemental (o unidad de análisis) sobre la cual se enfoca la observación y medición estadística?",
+                claves: ["recibo", "factura", "aula", "mes", "un recibo", "un aula"],
+                modelo: "Un recibo de consumo eléctrico mensual (o un aula observada en su consumo mensual).",
+                exp: "Requiere alto análisis porque el estudiante no debe responder simplemente 'el colegio', sino identificar la entidad específica generadora de la medición registrada (el recibo o el aula)."
+            },
+            {
+                p: "Un centro de salud investiga la propagación de una infección estomacal analizando la calidad bacteriológica del agua mediante la toma de 60 porciones extraídas de diferentes cilindros de almacenamiento en una comunidad rural. Define rigurosamente la unidad elemental de este estudio:",
+                claves: ["porcion", "muestra de agua", "cilindro", "recipiente", "una porcion", "un cilindro"],
+                modelo: "Una porción de agua recolectada (o un cilindro de almacenamiento analizado).",
+                exp: "Pone a prueba el discernimiento conceptual, guiando a distinguir entre la población total de agua y la unidad física elemental de muestreo (la porción o el cilindro)."
+            },
+            {
+                p: "Una aerolínea comercial desea estudiar la puntualidad de sus vuelos internacionales evaluando el tiempo transcurrido entre la hora programada de salida en plataforma y el despegue efectivo en pista durante 500 operaciones registradas en el mes. Identifica la unidad elemental de este estudio:",
+                claves: ["vuelo", "operacion", "despegue", "un vuelo", "una operacion"],
+                modelo: "Un vuelo internacional (o una operación de vuelo registrada).",
+                exp: "Obliga a pensar más allá del pasajero o del avión como objeto físico, identificando que la unidad de observación estadística es el evento u operación de vuelo individual."
+            }
+        ];
+
+        ueAnalisis.forEach(item => {
+            preguntas.push({
+                tipo: 'texto',
+                pregunta: item.p,
+                claves: item.claves,
+                modelo: item.modelo,
+                explicacion: item.exp
+            });
+        });
+
+        let contextosUeMCQ = [
+            {
+                p: "Un estudio nutricional analiza los hábitos de consumo de azúcares procesados en una muestra de 120 estudiantes de educación secundaria. ¿Cuál es la unidad elemental (o unidad de análisis) de esta investigación?",
+                opciones: [
+                    "Un estudiante de educación secundaria evaluado individualmente.",
+                    "El total de los 120 estudiantes encuestados en el estudio.",
+                    "La cantidad total de gramos de azúcar consumida por el grupo."
+                ],
+                correcta: 0,
+                exp: "La unidad elemental es la entidad básica o individual sobre la cual se recolecta la información (un estudiante)."
+            },
+            {
+                p: "En un proyecto de arquitectura sostenible, se evalúa la eficiencia térmica de 45 viviendas unifamiliares construidas con materiales ecológicos. ¿Qué define de forma precisa a la unidad elemental?",
+                opciones: [
+                    "Una vivienda unifamiliar analizada en su eficiencia térmica.",
+                    "El conjunto total de las 45 viviendas del proyecto ecológico.",
+                    "El promedio de temperatura registrado en todas las casas."
+                ],
+                correcta: 0,
+                exp: "La unidad elemental representa cada elemento individual observado (una vivienda unifamiliar)."
+            }
+        ];
+
+        contextosUeMCQ.forEach(item => {
+            preguntas.push({
+                tipo: 'mcq',
+                pregunta: item.p,
+                opciones: item.opciones,
+                correcta: item.correcta,
+                explicacion: item.exp
+            });
+        });
+
+        let contextosUeTextoDirecto = [
+            {
+                p: "Un centro de salud pública evalúa los niveles de hemoglobina en una muestra de 150 atletas de alto rendimiento. Define la UNIDAD ELEMENTAL de este estudio:",
+                claves: ["atleta", "deportista", "un atleta", "un deportista", "cada atleta"],
+                modelo: "Un atleta (o un deportista).",
+                exp: "La unidad elemental es la entidad única de observación sobre la cual se realiza la medición (un atleta)."
+            },
+            {
+                p: "Se investiga la resistencia a la compresión de 80 pilares de concreto en una obra de construcción civil. Define la UNIDAD ELEMENTAL de este estudio:",
+                claves: ["pilar", "columna", "bloque", "una columna", "un pilar", "cada pilar"],
+                modelo: "Un pilar de concreto (o una columna).",
+                exp: "Cada pilar de concreto representa la unidad elemental analizada individualmente."
+            },
+            {
+                p: "Un estudio socioeconómico analiza el ingreso mensual promedio de 300 familias residentes en un distrito urbano. Define la UNIDAD ELEMENTAL de este estudio:",
+                claves: ["familia", "hogar", "vivienda", "una familia", "un hogar", "cada familia"],
+                modelo: "Una familia (o un hogar).",
+                exp: "La unidad elemental es la entidad social observada de forma individual (una familia u hogar)."
+            }
+        ];
+
+        contextosUeTextoDirecto.forEach(item => {
+            preguntas.push({
+                tipo: 'texto',
+                pregunta: item.p,
+                claves: item.claves,
+                modelo: item.modelo,
+                explicacion: item.exp
+            });
+        });
+
+        // Total: 5 integrales + 14 población + 13 muestra + 8 unidad elemental = 40 preguntas exactas.
+        return preguntas;
+    }
+
+    let preguntasMezcladas = [];
+    let indiceActual = 0;
+    let correctasCount = 0;
+    let incorrectasCount = 0;
+
+    function crearBarraProgreso() {
+        let container = document.getElementById('progressBar');
+        container.innerHTML = '';
+        for (let i = 0; i < preguntasMezcladas.length; i++) {
+            let seg = document.createElement('div');
+            seg.className = 'segment';
+            seg.id = `seg-${i}`;
+            container.appendChild(seg);
+        }
+    }
+
+    function actualizarBarraProgreso() {
+        let actual = document.getElementById(`seg-${indiceActual}`);
+        if (actual && !actual.classList.contains('correct') && !actual.classList.contains('incorrect')) {
+            actual.classList.add('active');
+        }
+    }
+
+    function actualizarContadores() {
+        document.getElementById('correctCounter').innerText = correctasCount;
+        document.getElementById('incorrectCounter').innerText = incorrectasCount;
+    }
+
+    function reiniciarSimulador() {
+        let banco = generarBancoPreguntasCompleto();
+        preguntasMezcladas = mezclar(banco);
+        indiceActual = 0;
+        correctasCount = 0;
+        incorrectasCount = 0;
+        
+        actualizarContadores();
+        crearBarraProgreso();
+
+        document.getElementById('final-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+        cargarPregunta();
+    }
+
+    function cargarPregunta() {
+        document.getElementById('checkBtn').style.display = 'block';
+        document.getElementById('nextBtn').style.display = 'none';
+        
+        let fb = document.getElementById('feedbackBox');
+        fb.style.display = 'none';
+        fb.className = 'feedback-box';
+
+        let item = preguntasMezcladas[indiceActual];
+        document.getElementById('progressText').innerText = `Pregunta ${indiceActual + 1} de ${preguntasMezcladas.length}`;
+        document.getElementById('questionText').innerHTML = item.pregunta;
+
+        actualizarBarraProgreso();
+
+        let container = document.getElementById('inputArea');
+        container.innerHTML = '';
+
+        if (item.tipo === 'mcq') {
+            let optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options-container';
+            item.opciones.forEach((op, idx) => {
+                let lbl = document.createElement('label');
+                lbl.innerHTML = `<input type="radio" name="opt" value="${idx}"> ${op}`;
+                optionsDiv.appendChild(lbl);
+            });
+            container.appendChild(optionsDiv);
+        } else if (item.tipo === 'texto') {
+            let input = document.createElement('input');
+            input.type = 'text';
+            input.id = 'textAnswer';
+            input.placeholder = 'Escribe con precisión analítica tu respuesta...';
+            container.appendChild(input);
+        } else if (item.tipo === 'triple_texto') {
+            let divPob = document.createElement('div');
+            divPob.className = 'triple-input-group';
+            divPob.innerHTML = `<label>1. Población:</label><input type="text" id="ansPob" placeholder="Escribe la población analítica...">`;
+            
+            let divMue = document.createElement('div');
+            divMue.className = 'triple-input-group';
+            divMue.innerHTML = `<label>2. Muestra:</label><input type="text" id="ansMue" placeholder="Escribe la muestra analítica...">`;
+            
+            let divUE = document.createElement('div');
+            divUE.className = 'triple-input-group';
+            divUE.innerHTML = `<label>3. Unidad Elemental:</label><input type="text" id="ansUE" placeholder="Escribe la unidad elemental...">`;
+
+            container.appendChild(divPob);
+            container.appendChild(divMue);
+            container.appendChild(divUE);
+        }
+    }
+
+    function limpiarTexto(str) {
+        return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
+    function verificarRespuesta() {
+        let item = preguntasMezcladas[indiceActual];
+        let esCorrecto = false;
+        let respondido = false;
+
+        if (item.tipo === 'mcq') {
+            let opts = document.getElementsByName('opt');
+            for (let i = 0; i < opts.length; i++) {
+                if (opts[i].checked) {
+                    respondido = true;
+                    if (parseInt(opts[i].value) === item.correcta) {
+                        esCorrecto = true;
+                    }
+                }
+            }
+        } else if (item.tipo === 'texto') {
+            let val = document.getElementById('textAnswer').value;
+            if (val.trim() !== '') {
+                respondido = true;
+                let limpio = limpiarTexto(val);
+                for (let k = 0; k < item.claves.length; k++) {
+                    if (limpio.includes(limpiarTexto(item.claves[k]))) {
+                        esCorrecto = true;
+                        break;
+                    }
+                }
+            }
+        } else if (item.tipo === 'triple_texto') {
+            let valPob = document.getElementById('ansPob').value;
+            let valMue = document.getElementById('ansMue').value;
+            let valUE = document.getElementById('ansUE').value;
+
+            if (valPob.trim() !== '' && valMue.trim() !== '' && valUE.trim() !== '') {
+                respondido = true;
+                let limpioPob = limpiarTexto(valPob);
+                let limpioMue = limpiarTexto(valMue);
+                let limpioUE = limpiarTexto(valUE);
+
+                let okPob = item.clavesPob.some(c => limpioPob.includes(limpiarTexto(c)));
+                let okMue = item.clavesMue.some(c => limpioMue.includes(limpiarTexto(c)));
+                let okUE = item.clavesUE.some(c => limpioUE.includes(limpiarTexto(c)));
+
+                if (okPob && okMue && okUE) {
+                    esCorrecto = true;
+                }
+            }
+        }
+
+        if (!respondido) {
+            alert('Por favor complete todos los campos requeridos antes de verificar.');
+            return;
+        }
+
+        document.getElementById('checkBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'block';
+
+        let segActual = document.getElementById(`seg-${indiceActual}`);
+        segActual.classList.remove('active');
+
+        let fb = document.getElementById('feedbackBox');
+        fb.style.display = 'block';
+
+        if (esCorrecto) {
+            correctasCount++;
+            segActual.classList.add('correct');
+            fb.className = 'feedback-box correct-fb';
+            fb.innerHTML = `<strong>¡Excelente análisis y razonamiento PAI/IB!</strong><br>${item.explicacion}`;
+        } else {
+            incorrectasCount++;
+            segActual.classList.add('incorrect');
+            fb.className = 'feedback-box incorrect-fb';
+            if (item.tipo === 'triple_texto') {
+                fb.innerHTML = `<strong>Revisión de concepto integral:</strong><br>` +
+                               `- <strong>Población esperada:</strong> ${item.modeloPob}<br>` +
+                               `- <strong>Muestra esperada:</strong> ${item.modeloMue}<br>` +
+                               `- <strong>Unidad Elemental esperada:</strong> ${item.modeloUE}<br><br>` +
+                               `<strong>Justificación estadística:</strong> ${item.explicacion}`;
+            } else {
+                let respCorrectaText = item.tipo === 'mcq' ? item.opciones[item.correcta] : item.modelo;
+                fb.innerHTML = `<strong>Revisión de concepto:</strong><br><strong>Respuesta esperada:</strong> ${respCorrectaText}<br><br><strong>Justificación estadística:</strong> ${item.explicacion}`;
+            }
+        }
+
+        actualizarContadores();
+    }
+
+    function siguientePregunta() {
+        indiceActual++;
+        if (indiceActual < preguntasMezcladas.length) {
+            cargarPregunta();
+        } else {
+            mostrarPantallaFinal();
+        }
+    }
+
+    function mostrarPantallaFinal() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('final-screen').style.display = 'block';
+        let porcentaje = Math.round((correctasCount / preguntasMezcladas.length) * 100);
+        document.getElementById('scoreText').innerText = `Rendimiento obtenido: ${correctasCount} de ${preguntasMezcladas.length} aciertos (${porcentaje}% de logro).`;
+    }
+
+    window.onload = reiniciarSimulador;
+</script>
+
+</body>
+</html>
